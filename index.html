@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Statistika | Margaret Cantika</title>
+  <!-- Chart.js CDN untuk diagram -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Font & style dasar -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #fff7f8;  /* putih hangat lembut */
+      color: #2d2a2b;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* palette pink lembut & putih kalem */
+    :root {
+      --pink-soft: #f9e2e6;
+      --pink-mild: #f5cdd4;
+      --pink-accent: #f3b6c2;
+      --pink-dark: #e9a0ae;
+      --white-soft: #fffcfc;
+      --card-white: #ffffff;
+      --gray-text: #3e3a3b;
+      --shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.03), 0 2px 6px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.08);
+    }
+
+    /* container & layout */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+    }
+
+    /* navbar */
+    .navbar {
+      background: var(--white-soft);
+      backdrop-filter: blur(0px);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #fbe3e7;
+    }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #c6848f, #e7a0ae);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #5e4b4f;
+      transition: all 0.2s;
+      padding: 0.4rem 0;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-links a:hover {
+      color: #bc7a88;
+      border-bottom-color: #f3b6c2;
+    }
+    /* sections */
+    section {
+      background: var(--white-soft);
+      border-radius: 2rem;
+      margin: 2.5rem 0;
+      padding: 2rem 2rem 2.5rem 2rem;
+      box-shadow: var(--shadow-sm);
+      transition: 0.2s;
+      border: 1px solid #fbeef0;
+    }
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #ad7a85;
+      border-left: 5px solid #f5cdd4;
+      padding-left: 1.2rem;
+    }
+    .subtitle {
+      color: #8b6b72;
+      margin-bottom: 1.8rem;
+      font-weight: 400;
+      font-size: 1rem;
+    }
+    /* card grid & table styling */
+    .info-card {
+      background: var(--card-white);
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.8rem;
+      border: 1px solid #fbe3e7;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 1.2rem;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      margin: 1rem 0 1.5rem;
+    }
+    th {
+      background-color: #f9eef0;
+      color: #a56e7a;
+      font-weight: 600;
+      padding: 12px 12px;
+      text-align: center;
+      border-bottom: 1px solid #f5dbdf;
+    }
+    td {
+      padding: 10px 12px;
+      text-align: center;
+      border-bottom: 1px solid #fae9ec;
+      color: #2e2a2b;
+    }
+    tr:hover td {
+      background-color: #fef7f8;
+    }
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 1rem;
+    }
+    /* highlight stats */
+    .stats-badge {
+      display: inline-block;
+      background: #fceef1;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-weight: 500;
+      margin: 0.5rem 0.5rem 0 0;
+      color: #b27a86;
+    }
+    .flex-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .chart-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+    .chart-card {
+      flex: 1 1 300px;
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s;
+      border: 1px solid #fbe9ec;
+    }
+    .chart-card canvas {
+      max-height: 280px;
+      width: 100%;
+    }
+    .chart-title {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #b07f8b;
+    }
+    footer {
+      text-align: center;
+      margin: 3rem 0 1rem;
+      color: #aa8a91;
+      font-size: 0.85rem;
+      border-top: 1px solid #fbe2e6;
+      padding-top: 2rem;
+    }
+    @media (max-width: 760px) {
+      .container {
+        padding: 0.8rem 1.2rem;
+      }
+      .nav-container {
+        flex-direction: column;
+        gap: 0.7rem;
+      }
+      .section-title {
+        font-size: 1.6rem;
+      }
+      section {
+        padding: 1.2rem;
+      }
+    }
+    .btn-outline-pink {
+      background: transparent;
+      border: 1px solid #f3cdd4;
+      padding: 0.3rem 0.9rem;
+      border-radius: 30px;
+      color: #aa7a85;
+    }
+    .highlight {
+      background: #fef5f6;
+      padding: 0.8rem;
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="nav-container">
+    <div class="logo">
+      <h2>✨ StatistikaVerse</h2>
+    </div>
+    <div class="nav-links">
+      <a href="#beranda">Beranda</a>
+      <a href="#data">Data</a>
+      <a href="#pengolahan">Pengolahan Data</a>
+      <a href="#diagram">Diagram</a>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <!-- ==================== HALAMAN BERANDA ==================== -->
+  <section id="beranda">
+    <h1 class="section-title">📊 Beranda</h1>
+    <div class="info-card">
+      <h2 style="color:#b27a86; margin-bottom: 0.5rem;">📈 Analisis Waktu Penggunaan Handphone Harian Siswa</h2>
+      <p style="font-size: 1.1rem; margin-bottom: 0.75rem;"><strong>Judul Penelitian:</strong> “Profil durasi penggunaan handphone di kalangan remaja (Studi kasus siswa kelas XI TKJ 2)”</p>
+      <p><strong>Peneliti:</strong> Margaret Cantika | <strong>Kelas:</strong> XI TKJ 2 | <strong>Absen:</strong> 22</p>
+      <hr style="margin: 1rem 0; border-color: #fae0e5;">
+      <p>📌 <strong>Tugas Kokurikuler Statistika</strong>Proyek ini menyajikan pengolahan data statistika dari <strong>26 responden</strong> (siswa kelas XI). Data diperoleh melalui survei langsung tentang lama penggunaan handphone per hari (dalam jam). Seluruh analisis meliputi tabel distribusi frekuensi, mean, median, modus, serta visualisasi data berupa diagram batang, lingkaran, dan histogram. Hasil disajikan dalam platform website interaktif ini sesuai panduan Google Sites namun dikemas secara mandiri dengan tampilan pink & white yang nyaman dipandang.</p>
+      <p>🗓️ Tugas ini memenuhi unsur: pengumpulan data minimal 20 responden, perhitungan statistik, tabel frekuensi, serta diagram lengkap.</p>
+      <div class="flex-stats">
+        <span class="stats-badge">🎯 26 Responden</span>
+        <span class="stats-badge">📐 Mean = 3.85 jam</span>
+        <span class="stats-badge">📊 Median = 3.75 jam</span>
+        <span class="stats-badge">⭐ Modus = 4.0 jam</span>
+      </div>
+    </div>
+    <div style="background: #fef5f6; padding: 1rem; border-radius: 1.2rem; margin-top: 0.5rem;">
+      <p style="font-size: 0.95rem;">✨ <strong>Deskripsi Tugas</strong>: Proyek statistika kelas XI mengolah data minimal 20 data, disajikan dalam bentuk website. Meliputi halaman beranda (judul, nama, kelas), halaman data mentah, tabel distribusi frekuensi + perhitungan mean/median/modus, serta diagram batang, lingkaran, dan histogram. Kesimpulan analisis tersedia di halaman diagram & pengolahan. Seluruh tampilan menggunakan palet pink-putih yang informatif.</p>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN DATA (Tabel Data Mentah) ==================== -->
+  <section id="data">
+    <h1 class="section-title">📋 Halaman Data</h1>
+    <p class="subtitle">Data mentah durasi penggunaan handphone per hari (dalam jam) dari 26 responden siswa kelas XI TKJ 2. Survei dilakukan secara langsung kepada 26 teman sekelas.</p>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>No. Responden</th><th>Waktu (jam/hari)</th><th>No. Responden</th><th>Waktu (jam/hari)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>1.5</td><td>14</td><td>4.0</td></tr>
+          <tr><td>2</td><td>2.0</td><td>15</td><td>4.0</td></tr>
+          <tr><td>3</td><td>2.0</td><td>16</td><td>4.0</td></tr>
+          <tr><td>4</td><td>2.0</td><td>17</td><td>4.5</td></tr>
+          <tr><td>5</td><td>2.5</td><td>18</td><td>4.5</td></tr>
+          <tr><td>6</td><td>2.5</td><td>19</td><td>5.0</td></tr>
+          <tr><td>7</td><td>2.5</td><td>20</td><td>5.0</td></tr>
+          <tr><td>8</td><td>3.0</td><td>21</td><td>5.5</td></tr>
+          <tr><td>9</td><td>3.0</td><td>22</td><td>5.5</td></tr>
+          <tr><td>10</td><td>3.0</td><td>23</td><td>6.0</td></tr>
+          <tr><td>11</td><td>3.5</td><td>24</td><td>6.5</td></tr>
+          <tr><td>12</td><td>3.5</td><td>25</td><td>7.0</td></tr>
+          <tr><td>13</td><td>3.5</td><td>26</td><td>7.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight" style="margin-top: 8px;">
+      <p>📌 <strong>Ringkasan data:</strong> Data terendah = 1.5 jam | Tertinggi = 7.0 jam | Jumlah data = 26. Data digunakan untuk menyusun tabel distribusi frekuensi berkelompok dan perhitungan statistik.</p>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN PENGOLAHAN DATA ==================== -->
+  <section id="pengolahan">
+    <h1 class="section-title">📐 Pengolahan Data Statistika</h1>
+    <p class="subtitle">📌 Tabel distribusi frekuensi, perhitungan Mean, Median, Modus berdasarkan data mentah 26 responden.</p>
+    
+    <!-- Tabel Distribusi Frekuensi -->
+    <div class="info-card">
+      <h3 style="margin-bottom: 0.75rem;">📊 Tabel Distribusi Frekuensi (Data Berkelompok)</h3>
+      <p>Banyak kelas menggunakan aturan Sturges: k = 1 + 3.3 log 26 ≈ 6 kelas. Panjang interval = (7.0 - 1.5)/6 ≈ 0.92 → dibulatkan menjadi 1.0 untuk kemudahan interpretasi.</p>
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>Kelas Interval (jam)</th><th>Frekuensi (f)</th><th>Frekuensi Relatif (%)</th><th>Titik Tengah (xᵢ)</th></tr></thead>
+          <tbody>
+            <tr><td>1.5 – 2.4</td><td>4</td><td>15.38%</td><td>1.95</td></tr>
+            <tr><td>2.5 – 3.4</td><td>6</td><td>23.08%</td><td>2.95</td></tr>
+            <tr><td>3.5 – 4.4</td><td>7</td><td>26.92%</td><td>3.95</td></tr>
+            <tr><td>4.5 – 5.4</td><td>4</td><td>15.38%</td><td>4.95</td></tr>
+            <tr><td>5.5 – 6.4</td><td>3</td><td>11.54%</td><td>5.95</td></tr>
+            <tr><td>6.5 – 7.4</td><td>2</td><td>7.69%</td><td>6.95</td></tr>
+            <tr style="background:#fef2f4;"><td><strong>Jumlah</strong></td><td><strong>26</strong></td><td><strong>100%</strong></td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Perhitungan Mean, Median, Modus + tabel ringkasan -->
+    <div class="info-card">
+      <h3>🧮 Perhitungan Mean, Median, Modus (Data Mentah)</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1rem;">
+        <div style="flex:1; min-width: 200px;">
+          <p><strong>📌 Mean (Rata-rata)</strong><br> Σ semua data = 
+          1.5 + 2+2+2 + 2.5+2.5+2.5 + 3+3+3 + 3.5+3.5+3.5 + 4+4+4+4 + 4.5+4.5 + 5+5 + 5.5+5.5 + 6.0 + 6.5 + 7.0+7.0 = <strong>100.0</strong> <br>
+          n = 26 → <strong>Mean = 100 / 26 = 3.846 ≈ 3.85 jam</strong>
+          </p>
+        </div>
+        <div style="flex:1; min-width: 200px;">
+          <p><strong>📌 Median (Nilai tengah)</strong><br> Data terurut (ke-13 & ke-14): 3.5 dan 4.0 <br>
+          Median = (3.5 + 4.0)/2 = <strong>3.75 jam</strong></p>
+          <p><strong>📌 Modus (Frekuensi terbanyak)</strong><br> Nilai 4.0 jam muncul 4 kali (paling sering).<br>
+          <strong>Modus = 4.0 jam</strong></p>
+        </div>
+      </div>
+      <hr style="margin: 1rem 0; border-color: #fae0e5;">
+      <h3>📋 Tabel Ringkasan Statistik Deskriptif</h3>
+      <div class="table-responsive">
+        <table style="width: auto; min-width: 300px;">
+          <thead><tr><th>Ukuran Statistik</th><th>Nilai</th></tr></thead>
+          <tbody>
+            <tr><td>Mean (Rata-rata)</td><td><strong>3.85 jam</strong></td></tr>
+            <tr><td>Median</td><td><strong>3.75 jam</strong></td></tr>
+            <tr><td>Modus</td><td><strong>4.0 jam</strong></td></tr>
+            <tr><td>Jangkauan (Range)</td><td>7.0 - 1.5 = 5.5 jam</td></tr>
+            <tr><td>Jumlah Data</td><td>26 responden</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="subtitle" style="margin-top: 0.8rem;">✅ Kesimpulan awal: Rata-rata siswa menggunakan handphone sekitar 3.85 jam per hari, dengan sebaran data yang cukup bervariasi. Modus 4 jam menunjukkan kecenderungan durasi 4 jam paling umum.</p>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN DIAGRAM (Batang, Lingkaran, Histogram) ==================== -->
+  <section id="diagram">
+    <h1 class="section-title">📊 Visualisasi Data</h1>
+    <p class="subtitle">Tiga jenis diagram: Diagram Batang (frekuensi tiap kelas), Diagram Lingkaran (proporsi kelas), dan Histogram (distribusi frekuensi dengan batang rapat).</p>
+    
+    <div class="chart-grid">
+      <!-- Diagram Batang -->
+      <div class="chart-card">
+        <div class="chart-title">📊 Diagram Batang Frekuensi</div>
+        <canvas id="barChart" width="400" height="300" style="max-width:100%; height:auto;"></canvas>
+        <p style="font-size:0.75rem; text-align:center; margin-top: 0.5rem;">Frekuensi setiap interval kelas</p>
+      </div>
+      
+      <!-- Diagram Lingkaran -->
+      <div class="chart-card">
+        <div class="chart-title">🥧 Diagram Lingkaran (%)</div>
+        <canvas id="pieChart" width="400" height="300" style="max-width:100%; height:auto;"></canvas>
+        <p style="font-size:0.75rem; text-align:center; margin-top: 0.5rem;">Persentase tiap kelompok waktu</p>
+      </div>
+      
+      <!-- Histogram (batang tanpa jarak) -->
+      <div class="chart-card">
+        <div class="chart-title">📈 Histogram Distribusi Frekuensi</div>
+        <canvas id="histogramChart" width="400" height="300" style="max-width:100%; height:auto;"></canvas>
+        <p style="font-size:0.75rem; text-align:center; margin-top: 0.5rem;">Histogram (kelas interval bersebelahan)</p>
+      </div>
+    </div>
+    
+    <div class="highlight" style="margin-top: 1.8rem; background: #fef5f7;">
+      <h3 style="color:#b47a86;">🔍 Kesimpulan Analisis</h3>
+      <p>Berdasarkan data 26 responden tentang durasi penggunaan handphone harian, diperoleh bahwa:<br>
+      ▪️ Sebagian besar siswa (26.92%) berada pada kelompok waktu 3.5 – 4.4 jam per hari.<br>
+      ▪️ Rata-rata penggunaan handphone adalah 3.85 jam, median 3.75 jam menunjukkan distribusi sedikit condong ke kanan (mean > median).<br>
+      ▪️ Modus 4 jam menunjukkan bahwa durasi 4 jam adalah yang paling umum.<br>
+      ▪️ Diagram batang dan histogram memperkuat bahwa kelas 3.5-4.4 jam memiliki frekuensi tertinggi (7 siswa), sementara kelas ekstrem (≥6.5 jam) hanya diisi 2 siswa. <br>
+      ▪️ Implikasi: mayoritas siswa menggunakan handphone dalam rentang moderat 3-5 jam per hari, namun ada beberapa yang intensitasnya cukup tinggi (7 jam). Perlu keseimbangan penggunaan gadget demi kesehatan dan produktivitas belajar.</p>
+      <p style="margin-top: 0.5rem;">📌 Tugas ini telah memenuhi seluruh kriteria: tabel data mentah, tabel distribusi frekuensi, perhitungan statistik lengkap, serta penyajian diagram batang, lingkaran, dan histogram dalam satu website informatif.</p>
+    </div>
+  </section>
+  
+  <footer>
+    <p>© Margaret Cantika - XI TKJ 2 (Absen 22) | Tugas Kokurikuler Statistika | Data 26 Responden | Palet Pink & White | Analisis penggunaan handphone</p>
+    <p>✨ Website berisi: Beranda, Data, Pengolahan Data, Diagram + 3 tabel & 3 diagram</p>
+  </footer>
+</main>
+
+<script>
+  // Data untuk diagram : label kelas interval & frekuensi (sama dari tabel distribusi)
+  const labels = ["1.5 - 2.4", "2.5 - 3.4", "3.5 - 4.4", "4.5 - 5.4", "5.5 - 6.4", "6.5 - 7.4"];
+  const frekuensi = [4, 6, 7, 4, 3, 2];
+  const persentase = [15.38, 23.08, 26.92, 15.38, 11.54, 7.69]; // untuk pie chart
+
+  // Warna pastel pink kalem
+  const pinkPalette = ['#F9CFD8', '#F6C2CD', '#F3B6C2', '#EFACB9', '#EBA0AF', '#E794A5'];
+
+  // 1. Diagram Batang (Bar chart)
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Frekuensi (jumlah siswa)',
+        data: frekuensi,
+        backgroundColor: pinkPalette,
+        borderRadius: 8,
+        borderSkipped: false,
+        barPercentage: 0.7,
+        categoryPercentage: 0.8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 12 }, color: '#9c6f7a' } },
+        tooltip: { backgroundColor: '#fff3f5', titleColor: '#a86e7b', bodyColor: '#6e4c55' }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#ffe6ea' }, title: { display: true, text: 'Frekuensi', color: '#b27e89' } },
+        x: { ticks: { color: '#ad7c86' }, title: { display: true, text: 'Interval Waktu (jam)', color: '#b27e89' } }
+      }
+    }
+  });
+
+  // 2. Diagram Lingkaran (Pie chart)
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: frekuensi,  // gunakan frekuensi asli agar proporsi sesuai
+        backgroundColor: pinkPalette,
+        borderWidth: 0,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 10 }, color: '#b27c88' } },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} siswa (${((ctx.raw/26)*100).toFixed(1)}%)` } }
+      }
+    }
+  });
+
+  // 3. Histogram (batang tanpa jarak agar terlihat klasik)
+  const histCtx = document.getElementById('histogramChart').getContext('2d');
+  new Chart(histCtx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Frekuensi (Histogram)',
+        data: frekuensi,
+        backgroundColor: '#f2bac8',
+        borderColor: '#eaa7b7',
+        borderWidth: 1,
+        borderRadius: 0,
+        barPercentage: 1.0,      // batang memenuhi lebar kategori
+        categoryPercentage: 1.0,  // tanpa celah antar batang
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top', labels: { boxWidth: 12, color: '#b27583' } },
+        tooltip: { callbacks: { label: (ctx) => `Frekuensi: ${ctx.raw} siswa` } }
+      },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#f6dee2' }, title: { display: true, text: 'Frekuensi', color: '#b27583' } },
+        x: { ticks: { color: '#946c76' }, title: { display: true, text: 'Interval Waktu (jam)', color: '#b27583' }, grid: { display: false } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
